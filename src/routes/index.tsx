@@ -47,10 +47,33 @@ function UploadPage() {
     setPreview(null);
   };
 
-  const process = () => {
-    setProcessing(true);
-    setTimeout(() => navigate({ to: "/result" }), 1400);
-  };
+  const process = async () => {
+  if (!file) return;
+
+  setProcessing(true);
+
+  const formData = new FormData();
+  formData.append("file", file);
+
+  try {
+    const response = await fetch("http://127.0.0.1:8000/upload/", {
+      method: "POST",
+      body: formData,
+    });
+
+    const data = await response.json();
+
+    console.log(data);
+
+    navigate({ to: "/result" });
+
+  } catch (error) {
+    console.error("Upload failed:", error);
+    alert("Failed to upload receipt");
+  } finally {
+    setProcessing(false);
+  }
+};
 
   return (
     <section className="mx-auto max-w-4xl px-4 sm:px-6 py-10 sm:py-16">
